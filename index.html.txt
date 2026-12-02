@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Интерактивный плакат: Растительная клетка</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f9f4; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 900px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #2e7d32; }
+        
+        /* Вкладки */
+        .tabs { display: flex; justify-content: center; margin-bottom: 20px; }
+        .tab-btn { background: #e8f5e9; border: none; padding: 10px 20px; margin: 0 5px; cursor: pointer; border-radius: 5px; font-size: 16px; transition: 0.3s; }
+        .tab-btn.active { background: #2e7d32; color: white; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* Изображение и активные точки */
+        .image-container { position: relative; display: inline-block; text-align: center; width: 100%; }
+        .image-container img { max-width: 100%; height: auto; border-radius: 10px; }
+        
+        .hotspot { position: absolute; width: 25px; height: 25px; background: rgba(255, 87, 34, 0.7); border: 2px solid white; border-radius: 50%; cursor: pointer; transition: transform 0.2s; }
+        .hotspot:hover { transform: scale(1.2); background: rgba(255, 87, 34, 1); }
+        .hotspot::after { content: '?'; color: white; font-weight: bold; font-size: 14px; display: flex; justify-content: center; align-items: center; height: 100%; }
+        
+        /* Позиции точек (примерные для тестовой картинки) */
+        #spot1 { top: 30%; left: 30%; }
+        #spot2 { top: 60%; left: 50%; }
+        #spot3 { top: 20%; left: 70%; }
+
+        /* Всплывающее окно */
+        .tooltip { position: absolute; background: #333; color: white; padding: 8px 12px; border-radius: 5px; font-size: 14px; display: none; z-index: 10; pointer-events: none; }
+        
+        /* Карточки */
+        .cards { display: flex; gap: 15px; justify-content: space-between; flex-wrap: wrap; margin-top: 20px; }
+        .card { background: #f1f8e9; border-left: 5px solid #8bc34a; padding: 15px; border-radius: 5px; flex: 1; min-width: 200px; }
+        
+        /* Перетаскивание */
+        .drag-container { display: flex; gap: 20px; margin-top: 20px; }
+        .draggable-item { background: #ffccbc; padding: 10px; border-radius: 5px; cursor: grab; margin-bottom: 10px; user-select: none; }
+        .drop-zone { border: 2px dashed #ff5722; padding: 20px; border-radius: 5px; min-height: 100px; flex: 1; }
+        
+        /* Озвучивание */
+        .audio-btn { background: #2196f3; color: white; border: none; padding: 10px 15px; border-radius: 5px; cursor: pointer; margin-top: 10px; }
+        .audio-btn:hover { background: #1976d2; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Строение растительной клетки</h1>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(event, 'tab1')">Изучение</button>
+        <button class="tab-btn" onclick="openTab(event, 'tab2')">Задание</button>
+    </div>
+
+    <!-- Вкладка 1: Изучение -->
+    <div id="tab1" class="tab-content active">
+        <p>Наведите курсор на красные точки, чтобы узнать названия органоидов.</p>
+        
+        <div class="image-container">
+            <!-- Вставьте ссылку на изображение клетки. Я использую тестовую картинку -->
+            <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Plant_cell_structure_svg_ru.svg/800px-Plant_cell_structure_svg_ru.svg.png" alt="Растительная клетка">
+            
+            <div class="hotspot" id="spot1" onmouseover="showTooltip(event, 'Ядро — хранит ДНК')" onmouseout="hideTooltip()"></div>
+            <div class="hotspot" id="spot2" onmouseover="showTooltip(event, 'Хлоропласты — фотосинтез')" onmouseout="hideTooltip()"></div>
+            <div class="hotspot" id="spot3" onmouseover="showTooltip(event, 'Вакуоль — запас воды')" onmouseout="hideTooltip()"></div>
+        </div>
+        <div class="tooltip" id="tooltip"></div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Клеточная стенка</h3>
+                <p>Придает форму и защищает клетку. Состоит из целлюлозы.</p>
+            </div>
+            <div class="card">
+                <h3>Митохондрии</h3>
+                <p>Энергетические станции клетки.</p>
+            </div>
+        </div>
+
+        <button class="audio-btn" onclick="playAudio()">🔊 Озвучить приветствие</button>
+    </div>
+
+    <!-- Вкладка 2: Задание -->
+    <div id="tab2" class="tab-content">
+        <p>Перетащите название органоида в нужную зону.</p>
+        <div class="drag-container">
+            <div>
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag1">Ядро</div>
+                <div class="draggable-item" draggable="true" ondragstart="drag(event)" id="drag2">Вакуоль</div>
+            </div>
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <p>Перетащите сюда <b>Ядро</b></p>
+            </div>
+            <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)">
+                <p>Перетащите сюда <b>Вакуоль</b></p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Логика вкладок
+    function openTab(evt, tabName) {
+        let i, tabcontent, tablinks;
+        tabcontent = document.getElementsByClassName("tab-content");
+        for (i = 0; i < tabcontent.length; i++) {
+            tabcontent[i].style.display = "none";
+        }
+        tablinks = document.getElementsByClassName("tab-btn");
+        for (i = 0; i < tablinks.length; i++) {
+            tablinks[i].className = tablinks[i].className.replace(" active", "");
+        }
+        document.getElementById(tabName).style.display = "block";
+        evt.currentTarget.className += " active";
+    }
+
+    // Всплывающее окно (Tooltip)
+    const tooltip = document.getElementById('tooltip');
+    function showTooltip(e, text) {
+        tooltip.style.display = 'block';
+        tooltip.innerHTML = text;
+        tooltip.style.left = (e.pageX + 10) + 'px';
+        tooltip.style.top = (e.pageY + 10) + 'px';
+    }
+    function hideTooltip() {
+        tooltip.style.display = 'none';
+    }
+
+    // Перетаскивание (Drag and Drop)
+    function allowDrop(ev) { ev.preventDefault(); }
+    function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+    function drop(ev) {
+        ev.preventDefault();
+        var data = ev.dataTransfer.getData("text");
+        // Простая проверка (чтобы не выдавало ошибку)
+        if(ev.target.tagName === "P") {
+            ev.target.parentNode.appendChild(document.getElementById(data));
+        } else {
+            ev.target.appendChild(document.getElementById(data));
+        }
+    }
+
+    // Озвучивание (Аудио)
+    function playAudio() {
+        // Используем SpeechSynthesis API (встроенный в браузер синтезатор речи)
+        let msg = new SpeechSynthesisUtterance("Добро пожаловать на интерактивный плакат, посвященный строению растительной клетки.");
+        msg.lang = 'ru-RU';
+        window.speechSynthesis.speak(msg);
+    }
+</script>
+
+</body>
+</html>
